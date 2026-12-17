@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Diego430/variant-exploration/compare/v0.4.0...v0.5.0) (2026-12-17)
+
+
+### Features
+
+* ship a ready-made in-app switcher panel ([#5](https://github.com/Diego430/variant-exploration/issues/5)) ([4a8d403](https://github.com/Diego430/variant-exploration/commit/4a8d403f9abc3912999547d3db00a858cbce7549))
+
 ## [0.4.0](https://github.com/Diego430/variant-exploration/compare/v0.3.0...v0.4.0) (2026-11-11)
 
 
