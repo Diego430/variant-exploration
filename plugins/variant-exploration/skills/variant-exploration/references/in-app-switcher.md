@@ -33,36 +33,38 @@ Glue in React:
 ```tsx
 "use client"; // only with server components
 // variant-exploration: temporary exploration code, do not ship
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { mountSwitcher } from "./variant-switcher.js";
 
+type Props = ComponentProps<typeof Original>;
 const options = [
-  { id: "current", tag: "Reference", name: "Current", idea: "Existing design", render: (p) => <Original {...p} /> },
-  { id: "a", tag: "Similar", name: "Denser rows", idea: "Compresses rows for faster comparison", render: (p) => <VariantA {...p} /> },
-  { id: "e", tag: "Different", source: "impeccable", name: "Editorial layout", idea: "Leads with the plan story", render: (p) => <VariantE {...p} /> },
+  { id: "current", tag: "Reference", name: "Current", idea: "Existing design", render: (p: Props) => <Original {...p} /> },
+  { id: "a", tag: "Similar", name: "Denser rows", idea: "Compresses rows for faster comparison", render: (p: Props) => <VariantA {...p} /> },
+  { id: "e", tag: "Different", source: "impeccable", name: "Editorial layout", idea: "Leads with the plan story", render: (p: Props) => <VariantE {...p} /> },
 ];
 
-export function TargetExploration(props) {
+export function TargetExploration(props: Props) {
   const [active, setActive] = useState("current");
+  // Next.js check; with Vite use import.meta.env.DEV
   useEffect(() => (process.env.NODE_ENV === "production" ? undefined : mountSwitcher(options, setActive)), []);
-  return options.find((o) => o.id === active).render(props);
+  return (options.find((o) => o.id === active) ?? options[0]).render(props);
 }
 ```
 
 Glue in Vue:
 
 ```vue
-<script setup>
+<script setup lang="ts">
 // variant-exploration: temporary exploration code, do not ship
 import { onMounted, onUnmounted, ref } from "vue";
 import { mountSwitcher } from "./variant-switcher.js";
 const options = [/* same shape, with component: Original, VariantA, ... */];
 const active = ref("current");
-let unmount;
+let unmount: (() => void) | undefined;
 onMounted(() => { if (import.meta.env.DEV) unmount = mountSwitcher(options, (id) => (active.value = id)); });
 onUnmounted(() => unmount?.());
 </script>
-<template><component :is="options.find((o) => o.id === active).component" v-bind="$attrs" /></template>
+<template><component :is="(options.find((o) => o.id === active) ?? options[0]).component" v-bind="$attrs" /></template>
 ```
 
 ## Verify
