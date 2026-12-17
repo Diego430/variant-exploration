@@ -69,7 +69,8 @@ export function mountSwitcher(options, onChange) {
   const ids = options.map((o) => o.id);
   const pick = (id) => (ids.includes(id) ? id : null);
   // URL first so links work; session storage restores the choice after in-app navigation drops the parameter.
-  let active = pick(new URL(location.href).searchParams.get(PARAM)) ?? pick(readSession(STORE)) ?? ids[0];
+  const store = `${STORE}:${ids.join()}`; // per exploration, so another exploration starts on Current
+  let active = pick(new URL(location.href).searchParams.get(PARAM)) ?? pick(readSession(store)) ?? ids[0];
   let collapsed = readSession(COLLAPSED) === "1";
 
   const host = el("div", { className: "variant-exploration-switcher" });
@@ -101,7 +102,7 @@ export function mountSwitcher(options, onChange) {
 
   function select(id) {
     active = id;
-    writeSession(STORE, id);
+    writeSession(store, id);
     syncUrl(id);
     render();
     onChange(id);

@@ -15,7 +15,7 @@ The exploration must be easy to remove completely, because it is temporary code 
 
 ## Switcher panel
 
-1. Copy the template with a shell command, such as `cp <skill-dir>/assets/variant-switcher.js <target>/__variant-exploration__/`, so that its content is not rewritten. Do not edit it. If the type check rejects JavaScript files, add a matching `variant-switcher.d.ts` next to it instead.
+1. Copy the template with a shell command, such as `cp <skill-dir>/assets/variant-switcher.js <target>/__variant-exploration__/`, so that its content is not rewritten. Do not edit it. In a TypeScript project, also copy `variant-switcher.d.ts` from the same folder.
 2. Pass it one option per version, "Current" first. Use the variant letter as the id, such as `b`, and give each option its type tag, name, one-line idea, and the source on plugin variants, such as `source: "impeccable"`.
 3. Call `mountSwitcher(options, onChange)` once after mount, and call the returned function on unmount. `onChange` receives the active id: render that option.
 
