@@ -1,6 +1,6 @@
 # In-app switcher
 
-Build a floating, development-only control that swaps the target between its current version and each variant, live on the real page. Use the project's framework and conventions. The React example below shows the shape, not required code.
+Build a development-only control that swaps the target between its current version and each variant, live on the real page. The panel is ready-made: copy [../assets/variant-switcher.js](../assets/variant-switcher.js) and write only the glue that connects it to the project's framework.
 
 ## Keep the change removable
 
@@ -13,33 +13,56 @@ The exploration must be easy to remove completely, because it is temporary code 
    - Check who else uses the target and the components it wraps. Place the swap at a render site that only the explored page uses, so that other pages keep the original design. If that is not possible, tell the user which pages also change.
 5. Leave the original component's code intact, and use it as the "Current" option.
 
-## Switcher behavior
+## Switcher panel
 
-- Render only in development, using the framework's own check. Production builds must render the original component and include no switcher.
-- Show "Current" and every variant as buttons labeled with the variant letter, type tag, and name, such as "B `Different` Cards instead of table", with `aria-pressed` on the active one. Never label a button with the letter alone. The name must stay visible, also when the panel is narrow.
-- Show the active variant's letter, type tag, name, and one-line idea.
-- Show the source tag next to the type tag on plugin variants, such as "E `Different` `via impeccable` Editorial layout".
-- Use the variant letter as the query parameter value, such as `?variant=b`.
-- Let the user collapse the panel, so that it does not hide the design being judged.
-- Store the active variant in a URL query parameter, so that it survives a reload and can be linked.
-- Keep the active variant during in-app navigation when the target appears across pages, such as a sidebar or header. Internal links usually drop the query parameter, so restore it from temporary browser storage or add it to those links inside exploration code only.
-- Style the panel independently of app styles, and keep it above page content.
+1. Copy the template with a shell command, such as `cp <skill-dir>/assets/variant-switcher.js <target>/__variant-exploration__/`, so that its content is not rewritten. Do not edit it. If the type check rejects JavaScript files, add a matching `variant-switcher.d.ts` next to it instead.
+2. Pass it one option per version, "Current" first. Use the variant letter as the id, such as `b`, and give each option its type tag, name, one-line idea, and the source on plugin variants, such as `source: "impeccable"`.
+3. Call `mountSwitcher(options, onChange)` once after mount, and call the returned function on unmount. `onChange` receives the active id: render that option.
 
-## Framework pitfalls
+The panel already provides the labeled buttons with `aria-pressed`, the active variant's idea, collapsing, the `?variant=` query parameter, restoring the choice after in-app navigation, and styles isolated in a shadow root. Do not rebuild any of this.
 
-- **Server rendering:** render "Current" first and read the query parameter after mount. This avoids a hydration mismatch.
-- **Server components:** make the switcher a client component. Pass server-rendered variants to it as props or children, so that data fetching stays on the server.
-- **State:** give each variant the same props and data source as the original. Shared hooks keep behavior comparable.
+The glue must:
 
-## Shape in React
+- Mount the switcher only in development, using the framework's own check, such as `import.meta.env.DEV` or `process.env.NODE_ENV !== "production"`. Production builds must render the original component and include no switcher.
+- Render "Current" until `onChange` first fires. This avoids a hydration mismatch with server rendering.
+- In server components, live in a client component. Pass server-rendered variants to it as props or children, so that data fetching stays on the server.
+- Give each variant the same props and data source as the original. Shared hooks keep behavior comparable.
+
+Glue in React:
 
 ```tsx
+"use client"; // only with server components
 // variant-exploration: temporary exploration code, do not ship
+import { useEffect, useState } from "react";
+import { mountSwitcher } from "./variant-switcher.js";
+
 const options = [
-  { id: "current", tag: "Reference", name: "Current", idea: "Existing design", render: () => <Original {...props} /> },
-  { id: "a", tag: "Similar", name: "Denser rows", idea: "Compresses rows for faster comparison", render: () => <VariantA {...props} /> },
-  { id: "e", tag: "Different", source: "impeccable", name: "Editorial layout", idea: "Leads with the plan story", render: () => <VariantE {...props} /> },
+  { id: "current", tag: "Reference", name: "Current", idea: "Existing design", render: (p) => <Original {...p} /> },
+  { id: "a", tag: "Similar", name: "Denser rows", idea: "Compresses rows for faster comparison", render: (p) => <VariantA {...p} /> },
+  { id: "e", tag: "Different", source: "impeccable", name: "Editorial layout", idea: "Leads with the plan story", render: (p) => <VariantE {...p} /> },
 ];
+
+export function TargetExploration(props) {
+  const [active, setActive] = useState("current");
+  useEffect(() => (process.env.NODE_ENV === "production" ? undefined : mountSwitcher(options, setActive)), []);
+  return options.find((o) => o.id === active).render(props);
+}
+```
+
+Glue in Vue:
+
+```vue
+<script setup>
+// variant-exploration: temporary exploration code, do not ship
+import { onMounted, onUnmounted, ref } from "vue";
+import { mountSwitcher } from "./variant-switcher.js";
+const options = [/* same shape, with component: Original, VariantA, ... */];
+const active = ref("current");
+let unmount;
+onMounted(() => { if (import.meta.env.DEV) unmount = mountSwitcher(options, (id) => (active.value = id)); });
+onUnmounted(() => unmount?.());
+</script>
+<template><component :is="options.find((o) => o.id === active).component" v-bind="$attrs" /></template>
 ```
 
 ## Verify

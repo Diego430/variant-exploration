@@ -71,7 +71,7 @@ Each variant gets a letter (A, B, C, ...) so that you can refer to it, for examp
 
 ## What it changes
 
-The in-app switcher adds temporary code to your project, in `__variant-exploration__` folders and at marked render sites. The skill does not commit this code. Do not ship the exploration code: review the diff before you commit.
+The in-app switcher adds temporary code to your project, in `__variant-exploration__` folders and at marked render sites. The switcher panel is a ready-made file, `variant-switcher.js`, that the skill copies into that folder, so it looks the same in every exploration. The skill does not commit this code. Do not ship the exploration code: review the diff before you commit.
 
 ## License
 
