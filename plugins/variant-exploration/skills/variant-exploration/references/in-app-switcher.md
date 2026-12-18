@@ -19,7 +19,7 @@ The exploration must be easy to remove completely, because it is temporary code 
 2. Pass it one option per version, "Current" first. Use the variant letter as the id, such as `b`, and give each option its type tag, name, one-line idea, and the source on plugin variants, such as `source: "impeccable"`.
 3. Call `mountSwitcher(options, onChange)` once after mount, and call the returned function on unmount. `onChange` receives the active id: render that option.
 
-The panel already provides the labeled buttons with `aria-pressed`, the active variant's idea, collapsing, the `?variant=` query parameter, restoring the choice after in-app navigation, and styles isolated in a shadow root. Do not rebuild any of this.
+The panel already provides the labeled buttons with `aria-pressed`, the active variant's idea, collapsing, a Move button that shifts the panel to another corner when it covers the design, the `?variant=` query parameter, restoring the choice after in-app navigation, and styles isolated in a shadow root. Do not rebuild any of this.
 
 The glue must:
 
