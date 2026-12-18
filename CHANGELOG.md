@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/Diego430/variant-exploration/compare/v0.5.0...v0.6.0) (2026-12-18)
+
+
+### Features
+
+* let the switcher panel move between corners ([#7](https://github.com/Diego430/variant-exploration/issues/7)) ([acc307a](https://github.com/Diego430/variant-exploration/commit/acc307a4f2ebc9e8a2bc93274cd42878ae2d99dd))
+
 ## [0.5.0](https://github.com/Diego430/variant-exploration/compare/v0.4.0...v0.5.0) (2026-12-17)
 
 
